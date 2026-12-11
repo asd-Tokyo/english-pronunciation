@@ -22,7 +22,28 @@ body{max-width:1280px;padding:8px 12px;margin:auto;font-size:14px}header{display
 </div>
 <section class="results"><h2>評価結果</h2><div id="result" aria-live="polite"></div></section>
 </main>
-<footer><small>評価エンジン：<a href="https://openpronounce.github.io/try.html">OpenPronounce</a>（<a href="https://github.com/OpenPronounce/openpronounce.github.io">ソースコード</a>）。評価は学習の参考値です。</small></footer>
+<footer style="text-align:center;padding:10px 0;font-size:12px;color:#666;">
+  <div>
+    English Pronunciation Lab —
+    GNU AGPL-3.0
+  </div>
+  <div>
+    Powered by
+    <a href="https://openpronounce.github.io/">OpenPronounce</a>
+    / ONNX Runtime
+  </div>
+  <div>
+    <a href="https://github.com/asd-Tokyo/english-pronunciation">ソースコード</a>
+    |
+    <a href="https://github.com/asd-Tokyo/english-pronunciation/blob/main/LICENSE">ライセンス</a>
+    |
+    <a href="https://github.com/asd-Tokyo/english-pronunciation/blob/main/THIRD_PARTY_NOTICES.md">使用技術・著作権表示</a>
+  </div>
+  <div>
+    本アプリは独立した教育用アプリです。
+    発音評価は学習の参考値です。
+  </div>
+</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
 const base='https://openpronounce.github.io/assets/try/';
