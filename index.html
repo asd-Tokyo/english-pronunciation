@@ -185,5 +185,291 @@ $("stop").onclick = () => {
   }
 };
 </script>
+
+
+<section>
+<h2>4. 発音評価</h2>
+<p>初回のみ約130MBのデータを取得します。</p>
+<button id="prepare">発音評価モデルを準備</button>
+<button id="assess">発音を採点する</button>
+<p id="assessmentStatus" role="status">
+モデルはまだ読み込まれていません。
+</p>
+<div id="result"></div>
+</section>
+
+<script type="module">
+const base =
+  "https://openpronounce.github.io/assets/try/";
+
+const ortBase =
+  "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+
+const modelURL =
+  "https://huggingface.co/OpenPronounce/wav2vec2-base-phones-en/resolve/main/onnx/model_int8.onnx";
+
+const el = id => document.getElementById(id);
+
+const status = message => {
+  el("assessmentStatus").textContent = message;
+};
+
+let enginePromise = null;
+let library = null;
+
+async function getModel() {
+  let cache = null;
+
+  try {
+    cache = await caches.open("pronunciation-model-v1");
+    const saved = await cache.match(modelURL);
+
+    if (saved) {
+      status("保存済みモデルを読み込んでいます…");
+      return new Uint8Array(await saved.arrayBuffer());
+    }
+  } catch {}
+
+  status("発音評価モデルをダウンロード中…");
+
+  const response = await fetch(modelURL);
+
+  if (!response.ok)
+    throw new Error("モデル取得失敗: " + response.status);
+
+  const bytes = new Uint8Array(
+    await response.arrayBuffer()
+  );
+
+  if (cache) {
+    try {
+      await cache.put(
+        modelURL,
+        new Response(bytes)
+      );
+    } catch {}
+  }
+
+  return bytes;
+}
+
+async function prepareEngine() {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      status("発音評価ライブラリを読み込んでいます…");
+
+      library = await import(
+        base + "lib/index.js"
+      );
+
+      const ort = await import(
+        ortBase + "ort.wasm.min.mjs"
+      );
+
+      ort.env.wasm.wasmPaths = ortBase;
+      ort.env.wasm.numThreads = 1;
+
+      const bytes = await getModel();
+
+      status("発音評価エンジンを初期化しています…");
+
+      const engine = await library.createAssessor({
+        ort,
+        modelBytes: bytes,
+        dataUrl: base + "data/",
+        executionProviders: ["wasm"]
+      });
+
+      status("準備完了。録音後に採点できます。");
+
+      return engine;
+    })();
+
+    enginePromise.catch(() => {
+      enginePromise = null;
+    });
+  }
+
+  return enginePromise;
+}
+
+el("prepare").onclick = async () => {
+  el("prepare").disabled = true;
+  try {
+    await prepareEngine();
+  } catch (error) {
+    status("準備エラー: " + error.message);
+  } finally {
+    el("prepare").disabled = false;
+  }
+};
+
+function addLine(parent, text, color) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  if (color) p.style.color = color;
+  parent.appendChild(p);
+}
+
+function renderResult(result) {
+  const area = el("result");
+  area.replaceChildren();
+
+  const heading = document.createElement("h2");
+
+  heading.textContent = result.score == null
+    ? "総合評価：算出できません"
+    : "総合評価：" +
+      Math.round(result.score) + " / 100";
+
+  area.appendChild(heading);
+
+  heading.style.color = "#17465c";
+
+  const labels = {
+    accuracy: "発音の正確さ",
+    fluency: "流暢さ",
+    prosody: "韻律",
+    completeness: "完全性"
+  };
+
+  for (const [key, label] of Object.entries(labels)) {
+    const value = result.scores?.[key];
+
+    if (typeof value === "number") {
+      addLine(area, label + "：" + value.toFixed(1));
+    }
+  }
+
+  if (!result.reliable) {
+    addLine(
+      area,
+      "録音品質や英文との一致に問題がある可能性があります。",
+      "#b45309"
+    );
+
+    for (const reason of result.reasons || []) {
+      addLine(area, reason);
+    }
+  }
+
+  const words = result.differences?.words || [];
+
+  const wordArea = document.createElement("div");
+  wordArea.style.lineHeight = "2.4";
+  wordArea.style.fontSize = "22px";
+
+  for (const word of words) {
+    const span = document.createElement("span");
+    span.textContent = word.word + " ";
+    span.style.color = word.guessed
+      ? "#666"
+      : word.mispronounced
+        ? "#c62828"
+        : "#16734b";
+
+    wordArea.appendChild(span);
+  }
+
+  area.appendChild(wordArea);
+
+  addLine(
+    area,
+    "緑：問題が検出されなかった単語　赤：要確認　灰：判定注意"
+  );
+
+  for (const word of words) {
+    if (!word.mispronounced) continue;
+
+    const title = document.createElement("h3");
+    title.textContent = word.word;
+    area.appendChild(title);
+
+    if (word.missing) {
+      addLine(area, "読み飛ばした可能性があります。");
+      continue;
+    }
+
+    addLine(
+      area,
+      "期待される発音: /" +
+      (word.expected || []).join("") + "/"
+    );
+
+    addLine(
+      area,
+      "検出された発音: /" +
+      (word.actual || []).join("") + "/"
+    );
+
+    for (const phone of word.phones || []) {
+      if (phone.confidence < 0.5) continue;
+
+      addLine(
+        area,
+        "/" + phone.expected + "/ → " +
+        (phone.heard
+          ? "/" + phone.heard + "/"
+          : "検出されず"),
+        "#c62828"
+      );
+    }
+  }
+}
+
+el("assess").onclick = async () => {
+  if (!el("player").getAttribute("src")) {
+    status("先に英文を録音してください。");
+    return;
+  }
+
+  const text = el("english").value.trim();
+
+  if (!text) {
+    status("英文を入力してください。");
+    return;
+  }
+
+  el("assess").disabled = true;
+  el("record").disabled = true;
+  el("result").replaceChildren();
+
+  try {
+    const recording = await fetch(el("player").src);
+    const buffer = await recording.arrayBuffer();
+
+    const engine = await prepareEngine();
+
+    status("録音音声を分析しています…");
+
+    const samples =
+      await library.decodeToMono16k(buffer);
+
+    if (samples.length < 8000)
+      throw new Error("録音時間が短すぎます。");
+
+    if (samples.length > 320000)
+      throw new Error("20秒以内の英文を録音してください。");
+
+    const result = await engine.assess(
+      samples,
+      text,
+      { lang: "en", prosody: true }
+    );
+
+    renderResult(result);
+
+    status("発音評価が完了しました。");
+
+  } catch (error) {
+    status("採点エラー: " + error.message);
+  } finally {
+    el("assess").disabled = false;
+    el("record").disabled = false;
+  }
+};
+</script>
+
+  
 </body>
 </html>
