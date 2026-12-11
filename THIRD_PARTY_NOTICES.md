@@ -103,3 +103,19 @@ English Pronunciation Labは独立した教育用アプリケーションであ�
 第三者のソフトウェアおよびモデルに関する権利は、それぞれの権利者に帰属します。
 
 Last updated: 2026-12-11
+
+## 7. Additional Third-Party License Information
+
+### OpenPronounce
+
+- https://openpronounce.github.io/docs/licensing.html
+- https://github.com/OpenPronounce/OpenPronounce
+
+### ONNX Runtime Web 1.22.0
+
+- https://github.com/microsoft/onnxruntime/tree/v1.22.0
+- https://github.com/microsoft/onnxruntime/blob/v1.22.0/LICENSE
+- https://github.com/microsoft/onnxruntime/blob/v1.22.0/ThirdPartyNotices.txt
+
+Third-party components remain subject to their
+respective copyright notices and license terms.
