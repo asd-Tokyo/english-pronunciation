@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Pronunciation Checker</title>
+
+<script src="https://voicenotebook.com/scrpt/checker.js" type="text/javascript"></script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+
+<script src="https://voicenotebook.com/scrpt/somescript.js" type="text/javascript"></script>
+<link rel="stylesheet" href="https://voicenotebook.com/style.css" type="text/css"  />
+<link rel="stylesheet" type="text/css" href="https://voicenotebook.com/ajax.php"  />
+
+
+<style type="text/css"><!--
+.big { font-size:15pt; }
+--></style>
+
+
+<!--こちらが本体
+<a href="https://voicenotebook.com/prononce.php">php</a>
+<a href="https://voicenotebook.com/scrpt/checker.js">cheker</a>
+-->
+
+</head>
+
+
+
+<body>
+<form  itemscope itemtype="http://schema.org/WebApplication" id='myform' onsubmit="releaseres();" method='post'>
+
+
+<hr>
+<h3>
+Special Thanks to <a href="https://voicenotebook.com" target="_blank">Voicenotebook.com</a><br>The link page is the original service of the webpage, where you can find lots of valuable resources to learn English further. Owing to them, we can improve our pronunciation skills.<br>
+</h3>
+<hr>
+
+
+
+<div id="wrapper">
+<div id="header">
+
+	</div><!-- #header-->
+
+	<div id="middle">
+		<div id="container">
+			<div id="content">
+
+<summary>
+<h2>発音チェック</h2>
+</summary>
+
+
+
+<div class="botspace">
+<label>
+<select id="sellang" >
+
+<option value="en-GB" >English (GB)</option>
+<option value="en-US" selected=selected>English (US)</option>
+<option value="de-DE" >German</option>
+<option value="fr-FR" >French</option>
+<option value="ru-RU">Russian</option>
+<option value="es-ES" >Spanish</option>
+<option value="ja-JP" >日本語</option>
+
+
+</select> Choose speech recognition language <a href="https://textpad.surge.sh/" target="_blank">テキストエディタ</a>
+</label>
+</div>
+
+
+<div class="botspace">
+<label><input type="checkbox" id="chkrecogn" checked="checked" >Speech recognition</label>
+<label><input type="checkbox" id="chksound" >Recording</label>
+</div> 
+
+<div class="botspace">
+<label><input id="txtmaxalt" style="width:3em;" type="text" value=3></label> Maximum number of alternatives
+</div>
+
+<div class="botspace">
+<label><input id="txttimemax" style="width:3em;" type="text" value=120></label>  Maximum recording and recognition time in seconds
+</div>
+
+<br>
+
+<table style="border:1px solid;width:100%;">
+  <tr>
+    <td>
+      <div>
+        <label>Text-to-speech<br>
+
+
+<!--■■■■■■■■  Type the text here to be checked ■■■■■■■-->
+<textarea class="big" id="txtspeak" rows="8" style="width:100%;">
+　The two kinds of leadership are seen in human society as well.  Imagine you are a member of the school brass band.  If you need to sell all your concert tickets in three days, you may need a boss.
+</textarea>
+<!--■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■-->
+
+        </label>
+      </div>
+  
+      <div>
+        <label>Choose a voice for text-to-speech<br>
+          <select id="selvoices">
+            <option value="default">disabled</option>
+          </select>
+        </label>
+      </div>
+
+      <div>
+        <label>Change speech speed<br>
+          <input type="range" min="0.5" max="2" value="1" step="0.1" id="speedControl" onchange="changeSpeed();">
+        </label>
+      </div>
+
+      <div>
+        <input type="button" onclick="speakme();return false;" id="btnspeak" value="Listen TTS">
+        <input type="button" onclick="stopSpeaking();" id="btnstop" value="Stop TTS">
+      </div>
+    </td>
+  </tr>
+</table>
+
+<script>
+  let speechSynthesis = window.speechSynthesis;
+  let currentUtterance;
+
+  function speakme() {
+    stopSpeaking(); // Stop any ongoing speech
+
+    let textToSpeak = document.getElementById('txtspeak').value;
+
+    if (textToSpeak.trim() !== '') {
+      currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+
+      // Optional: Set voice if available
+      let selectedVoice = document.getElementById('selvoices').value;
+      if (selectedVoice !== 'default') {
+        currentUtterance.voice = speechSynthesis.getVoices().find(voice => voice.name === selectedVoice);
+      }
+
+      // Set the rate of speech
+      let speedControl = document.getElementById('speedControl');
+      currentUtterance.rate = parseFloat(speedControl.value);
+
+      // Start speaking
+      speechSynthesis.speak(currentUtterance);
+
+      // Event listener to handle the end of speech
+      currentUtterance.onend = function () {
+        console.log('Speech has finished');
+      };
+    }
+  }
+
+  function stopSpeaking() {
+    if (currentUtterance) {
+      speechSynthesis.cancel();
+    }
+  }
+
+  // Function to handle changing the rate of speech
+  function changeSpeed() {
+    let speedControl = document.getElementById('speedControl');
+    if (currentUtterance) {
+      currentUtterance.rate = parseFloat(speedControl.value);
+      console.log('Speed changed to: ' + currentUtterance.rate);
+    }
+  }
+</script>
+
+
+
+<table style="width:100%;">
+<tr>
+<td style="width:15em;">
+<div>
+<input style="height:40px;" id="recordbtn" type="button" onclick="togglebut();return false;"   value="Start recording"><label>
+<input id="txtrectime" style="width:3em;" type="text" readonly></label>
+
+</div>
+</td>
+<td>
+<div>
+<label>Alternatives<br><textarea readonly id="txtalter" rows="2" style="width:100%;"></textarea></label>
+</div>
+</td>
+</tr>
+</table>
+
+<div>
+<label>Recognized words<br><textarea id="txtrecogn" rows="5" style="width:100%;"></textarea></label>
+</div>
+
+<div>
+<input type="button" onclick="playme();return false;" id="btnplay" value="Playback recording">
+<input type="button" onclick="diffme();return false;" id="btndiff" value="Compare to Text-to-speech field">
+</div>
+
+<br>
+
+Comparing:
+<div style="margin-top:20px;border:solid 1px black;" id="diftxt">
+
+</div>
+
+
+</div><!-- #content-->
+</div><!-- #container-->
+
+
+
+ <input type="button" id="btnCapture" value="このボタンを押してから右のリンクをクリック">
+<a id="btnDownload">画面キャプチャ</a>
+
+
+<script>
+    const btnCapture = document.getElementById('btnCapture');
+    const btnDownload = document.getElementById('btnDownload');
+
+    btnCapture.addEventListener('click', function() {
+        html2canvas(document.body, {
+            onrendered: function(canvas) {
+                var imgData = canvas.toDataURL();
+                btnDownload.href = imgData;
+                btnDownload.download = '画面キャプチャ.png';
+            }
+        });
+    });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.5.0-beta4/html2canvas.min.js"></script>  
+
+
+
+
+</body>
+</html>
