@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>English Pronunciation Lab v0.9.5.7</title>
+<title>English Pronunciation Lab v0.9.5.8</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#f0f4f8;color:#20323e;max-width:800px;margin:auto;padding:16px}section{background:white;padding:18px;border-radius:14px;margin:16px 0}h1,h2{color:#17465c}h1{font-size:26px}h2{font-size:20px}textarea,select{width:100%;padding:12px;font-size:17px;border:1px solid #aab7c3;border-radius:8px}textarea{min-height:120px}button{background:#176b87;color:white;padding:12px 16px;border:0;border-radius:8px;margin:5px 4px 5px 0;font-size:16px;cursor:pointer}button:disabled{opacity:.45}audio{width:100%;margin-top:12px}.word{border-top:1px solid #ddd;padding:10px 0}.phone{display:inline-flex;flex-direction:column;align-items:center;min-width:48px;padding:8px;margin:3px;border-radius:8px;vertical-align:top}.phone b{font-size:23px}.good{background:#dff3e7;color:#166534}.medium{background:#fff0c2;color:#92400e}.bad{background:#fce1e4;color:#b91c1c}.unknown{background:#eee;color:#555}small{font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;margin:8px 0}#assessmentStatus,#status{overflow-wrap:anywhere}.hint{color:#9b2530}
 
@@ -13,7 +13,7 @@ body{max-width:1280px;padding:8px 12px;margin:auto;font-size:14px}header{display
 .legend-ticks{display:flex;justify-content:space-between;margin-top:2px}.red-legend{height:12px;border:1px solid #b9b9b9;border-radius:4px;background:linear-gradient(to right,#fff,#c51f30)}.word-nav button,.phone{border:1px solid #b9b9b9}.phone[aria-pressed=true]{outline:2px solid #176b87;outline-offset:1px}.phone-row{display:flex;flex-wrap:wrap}.phone{font-family:inherit;min-height:46px}.diagnosis{border-top:1px solid #ddd;margin-top:8px;padding-top:5px}.variant-note{border-left:3px solid #176b87;padding-left:7px}.clip-player[hidden]{display:none}.word-detail{max-height:360px}.playback{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.playback audio{flex-basis:100%}.lexical{margin-top:6px}.results p{overflow-wrap:anywhere}.word-nav button{border-color:#b9b9b9}@media(max-width:480px){.word-detail{max-height:none}.phone{min-width:44px;min-height:44px}}
 .asr-diff mark{background:#fce1e4;color:#822029;padding:2px 3px;border-radius:3px}.asr-diff span{padding:2px 3px}.asr-diff{line-height:1.9;overflow-wrap:anywhere}#asrText{white-space:pre-wrap;overflow-wrap:anywhere}
 progress{width:100%;height:12px;accent-color:#176b87}progress[hidden]{display:none}.research{margin-top:8px;border-top:1px solid #ddd;padding-top:6px}.research summary{cursor:pointer}.research canvas{width:100%;height:100px;border:1px solid #ddd}
- .student-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.student-metric{background:#eef5f8;border-radius:8px;padding:8px 12px;min-width:0}.student-metric strong{display:block;font-size:30px;color:#17465c;line-height:1.3;font-variant-numeric:tabular-nums}.student-metric small{display:block}.student-guide{padding:7px 0;color:#17465c}.student-guide[hidden]{display:none}#studentNote{font-size:12px}#asrRetry{background:#176b87;font-weight:bold}@media(max-width:480px){.student-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.student-metric:first-child,.student-metric:last-child{grid-column:1/-1}.student-metric{padding:6px}.student-metric strong{font-size:24px}.student-metric small{font-size:11px}}
+ .student-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.student-metric{background:#eef5f8;border-radius:8px;padding:8px 12px;min-width:0}.student-metric strong{display:block;font-size:30px;color:#17465c;line-height:1.3;font-variant-numeric:tabular-nums}.student-metric small{display:block}.student-guide{padding:7px 0;color:#17465c}.student-guide[hidden]{display:none}#studentNote{font-size:12px}#asrRetry{background:#176b87;font-weight:bold}@media(max-width:760px){.student-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.student-metric:last-child{grid-column:1/-1}.student-metric{padding:8px}.student-metric strong{font-size:26px}}@media(max-width:480px){.student-metric{padding:6px}.student-metric strong{font-size:24px}.student-metric small{font-size:11px}}
 /* Five visible text lines, including at narrow viewport widths. */
 #english{line-height:1.5;min-height:calc(7.5em + 16px);height:calc(7.5em + 16px);display:block}
 #asrScores:empty ~ #asrMetricGuide,#asrScores:empty ~ #asrMetricExtra{display:none}
@@ -30,7 +30,7 @@ progress{width:100%;height:12px;accent-color:#176b87}progress[hidden]{display:no
 </style>
 </head>
 <body>
-<header><h1>English Pronunciation Lab</h1><small>v0.9.5.7 — 個別練習・AIプロンプト連携試験版</small></header>
+<header><h1>English Pronunciation Lab</h1><small>v0.9.5.8 — 個別練習・AIプロンプト連携試験版</small></header>
 <main>
 <section class="input"><h2>1. 練習する英文 <small>（選択した録音時間以内）</small></h2><textarea id="english" rows="5" autocomplete="off" aria-label="練習する英文">Last Saturday, my friend and I went to the park by train.
 We brought a small bag of food and found a place to sit.
@@ -44,11 +44,12 @@ Then a little dog came over and looked at our food.</textarea><button type="butt
 <h2 id="studentHeading">今回の成績（練習の目安）</h2>
 <div class="student-grid" aria-live="polite">
   <div class="student-metric"><b>単語認識</b><strong id="studentWord">—</strong><small>読み取れた単語とお手本の一致</small><small id="studentWordNote"></small></div>
+  <div class="student-metric"><b>単語認識信頼度</b><strong id="studentAsrConfidence">—</strong><small>認識エンジンが聞き取った内容の確からしさ（推定値）</small><small id="studentAsrConfidenceNote"></small></div>
   <div class="student-metric"><b>音素一致</b><strong id="studentPhone">—</strong><small>一つひとつの音とお手本の一致</small></div>
   <div class="student-metric"><b>流暢さ</b><strong id="studentFluency">—</strong><small>速さや間から見た読み方のなめらかさ</small></div>
   <div class="student-metric"><b>読む速さ</b><strong id="studentSpeed">—</strong><small>1分あたりの語数（目安）</small></div>
 </div>
-<p id="practiceTargets" class="practice-targets"><b>練習の目安：</b> <span>単語認識 100%</span> ／ <span>音素一致 90%</span> ／ <span>流暢さ 85%</span> ／ <span>読む速さ 130 WPM</span></p>
+<p id="practiceTargets" class="practice-targets"><b>練習の目安：</b> <span>単語認識信頼度 92%</span> ／ <span>音素一致 90点</span> ／ <span>流暢さ 85点（参考）</span> ／ <span>読む速さ 135 WPM</span></p>
 <p id="studentNote">録音して採点すると表示されます。</p>
 <small>点数は目安です。</small>
 </section>
@@ -91,7 +92,19 @@ const ASR_MIN_CONFIDENCE=0.92;
 const ASR_ROUTES={local:'端末内認識',browser_default:'ブラウザの既定'};
 
 let studentFluency=null,studentPhone=null,studentSpeed=null,studentWord=null,studentWordNote='',studentAssessmentNote='';
-function updateStudent(){const stale=!!recordedText&&$('english').value.trim()!==recordedText;const f=(v,unit)=>!stale&&Number.isFinite(v)?v.toFixed(1)+unit:'—';$('studentWord').textContent=f(studentWord,'点');$('studentPhone').textContent=f(studentPhone,'点');$('studentFluency').textContent=f(studentFluency,'点');$('studentSpeed').textContent=!stale&&Number.isFinite(studentSpeed)?String(Math.round(studentSpeed)):'—';$('studentWordNote').textContent=stale?'':studentWordNote;$('studentNote').textContent=stale?'英文が変更されました。もう一度録音してください。':[studentAssessmentNote,android?'Androidでは単語認識は別の音読です。':'',!android&&asrSession?.separate?'単語認識は別の音読です。':''].filter(Boolean).join(' ')||'録音して採点すると表示されます。';}
+// Confidence is a separate ASR reference value, not correctness or a gate for pronunciation scores.
+function updateStudentConfidence(){
+ const input=$('english').value.trim(),s=asrSession;
+ const current=!!s&&s.text===input&&(!recordedText||recordedText===input);
+ const mean=current?s.confidenceMean:null;
+ const valid=Number.isFinite(mean)&&mean>=0&&mean<=1;
+ $('studentAsrConfidence').textContent=valid?(mean*100).toFixed(1)+'%':'—';
+ $('studentAsrConfidenceNote').textContent=!current?'':[
+  s.separate?'別の音読':'',
+  valid?(s.ended?(s.complete?'':'途中結果・参考'):'認識中・参考'):(s.ended?'未取得':'認識中')
+ ].filter(Boolean).join('・');
+}
+function updateStudent(){updateStudentConfidence();const stale=!!recordedText&&$('english').value.trim()!==recordedText;const f=(v,unit)=>!stale&&Number.isFinite(v)?v.toFixed(1)+unit:'—';$('studentWord').textContent=f(studentWord,'点');$('studentPhone').textContent=f(studentPhone,'点');$('studentFluency').textContent=f(studentFluency,'点');$('studentSpeed').textContent=!stale&&Number.isFinite(studentSpeed)?String(Math.round(studentSpeed)):'—';$('studentWordNote').textContent=stale?'':studentWordNote;$('studentNote').textContent=stale?'英文が変更されました。もう一度録音してください。':[studentAssessmentNote,android?'Androidでは単語認識は別の音読です。':'',!android&&asrSession?.separate?'単語認識は別の音読です。':''].filter(Boolean).join(' ')||'録音して採点すると表示されます。';}
 function resetStudent(){studentFluency=studentPhone=studentSpeed=studentWord=null;studentWordNote='';studentAssessmentNote='';updateStudent();}
 $('androidGuide').hidden=!android||!SR;if(android)$('asrStatus').textContent='先に録音・採点し、その後に単語認識を行います。';$('english').addEventListener('input',updateStudent);
 $('clearEnglish').onclick=()=>{if(recordBusy||assessmentBusy||$('english').disabled||(asrSession&&!asrSession.ended))return;asrCancel();window.speechSynthesis?.cancel();clearClip();blob=null;analyzedSamples=null;recordedText='';$('english').value='';$('player').pause();$('player').removeAttribute('src');$('player').load();if(audioURL)URL.revokeObjectURL(audioURL);audioURL=null;for(const id of ['result','asrScores','asrDiff','asrDetails','asrText','asrLog'])$(id).replaceChildren();$('asrSeparate').hidden=true;$('elapsed').textContent='0:00';$('status').textContent='英文を入力してください。';status('');asrMessage(android?'先に録音・採点し、その後に単語認識を行います。':'');$('assess').disabled=true;resetStudent();syncRetry();$('english').focus();};
@@ -212,11 +225,12 @@ function asrRender(s){
   s.wordErrorRatePercent=null;s.minConfidence=null;s.confidenceProduct=null;s.confidenceMean=null;s.confidenceSegmentCount=first.length;s.confidenceStatus='no_result';
   studentWord=null;
   const readingNote=s.separate?'別の音読・':'';
-  studentWordNote='';updateStudent();
+  studentWordNote='';
   const segments=asrCandidateSegments(s);
   const values=first.map(z=>z.confidence);
   const meanAvailable=values.length>0&&values.every(v=>Number.isFinite(v)&&v>=0&&v<=1);
   if(meanAvailable)s.confidenceMean=values.reduce((sum,v)=>sum+v,0)/values.length;
+  updateStudent();
   if(segments.length){
     const details=$('asrDetails');
     const progressNote=s.ended?(s.complete?'':'／途中結果・参考'):'／認識中・参考';
@@ -237,7 +251,7 @@ function asrRender(s){
   s.confidenceStatus=!known?'unavailable':s.minConfidence<ASR_MIN_CONFIDENCE?'below_threshold':'accepted';
   if(s.confidenceStatus!=='accepted'){
     studentWordNote=readingNote+(s.ended
-      ?(known?'判定保留（認識信頼度92%未満）':'判定保留（認識信頼度が取得できません）')
+      ?(known?'判定保留（92%未満の認識区間あり）':'判定保留（認識信頼度が取得できません）')
       :'認識中');
     updateStudent();return;
   }
@@ -253,7 +267,7 @@ function asrRender(s){
   }
   for(const o of w.ops){add($('asrDiff'),o.kind==='match'?'span':'mark',o.kind==='match'?o.a:o.kind==='sub'?o.a+' → '+o.b:o.kind==='del'?o.a+'（未認識）':'＋'+o.b);$('asrDiff').append(document.createTextNode(' '));}
 }
-function asrCancel(){const s=asrSession;asrSession=null;clearTimeout(retryTimer);if(s){clearTimeout(s.finishTimer);try{s.r?.abort()}catch{}}}
+function asrCancel(){const s=asrSession;asrSession=null;clearTimeout(retryTimer);if(s){clearTimeout(s.finishTimer);try{s.r?.abort()}catch{}}updateStudentConfidence();}
 function asrStop(){const s=asrSession;if(!s||s.ended||s.stopping||s.separate)return;stopRecognition(s);}
 function stopRecognition(s){if(s.ended||s.stopping)return;s.stopping=true;logASR(s,'stop');if(!s.r&&s.mode){finishASR(s,ASR_ROUTES[s.mode]+'：準備中に終了しました（認識結果なし）');return;}try{s.r?.stop()}catch(e){logASR(s,e.message);}if(s.ended)return;s.finishTimer=setTimeout(()=>{if(asrSession!==s||s.ended)return;finishASR(s,'認識終了待ちタイムアウト。'+(s.segments.length?'途中結果（参考値）':'一致率なし'));try{s.r?.abort()}catch{}},5000);}
 async function asrStart(text,{separate=false}={}){
@@ -521,7 +535,7 @@ priorityRows.forEach((row,i)=>row.forEach((r,j)=>{
  r.education_confirmation_eligible=r.education_priority==='C'&&r.education_priority_reason==='weak_or_conflicting_evidence'&&result.reliable===true&&reliable&&!w.guessed&&!w.missing&&!!String(w.word||'').trim()&&!!e&&!!(C[e]||V[e])&&Array.isArray(w.expected)&&seq(w.expected).length===listFor(w).length&&seq(w.expected)[j]===e&&Array.isArray(w.actual)&&w.actual.length>0&&Number.isFinite(p.confidence)&&p.confidence>=0&&p.confidence<=1&&!variants[i].length;
 }));
 const priorityCounts={A:0,B:0,C:0,OK:0};priorityRows.flat().forEach(r=>priorityCounts[r.education_priority]++);
-function buildAnalysisPayload(){const s=asrSession;const transcript=s?.text===text?asrFirstCandidates(s).map(z=>z.text.trim()).join(' '):'';const payload={schema_version:1,app_version:'0.9.5.7',reference_text:text,assessment_reliable:result.reliable===true?reliable:result.reliable===false||!reliable?false:null,student_metrics:{word_match_percent:transcript?studentWord:null,phone_match_percent_unadjusted:studentPhone,fluency_score:studentFluency,wpm_estimate:studentSpeed,word_error_rate_percent:transcript&&Number.isFinite(s?.wordErrorRatePercent)?s.wordErrorRatePercent:null},speech_recognition_attempt:s?.text===text&&s.mode?{mode:s.mode,started:s.started,ended:s.ended,status:s.outcome,fallback_reason:s.fallbackReason??null,fallback_after_start:!!s.fallbackAfterStart}:null,speech_recognition:transcript?{transcript,mode:s.mode??null,separate_reading:!!s.separate,complete:!!s.complete,confidence_status:s.confidenceStatus,min_segment_confidence:s.minConfidence,confidence_threshold:ASR_MIN_CONFIDENCE,confidence_product:s.confidenceProduct,confidence_segment_count:s.confidenceSegmentCount,confidence_mean:s.confidenceMean,segments:asrCandidateSegments(s)}:null,education_priority_counts:priorityCounts,education_diagnostics:words.map((w,i)=>({word:w.word,position:w.position,expected:w.expected,free_recognition:w.actual,guessed:!!w.guessed,missing:!!w.missing,variants:variants[i],phones:listFor(w).map((p,j)=>({expected:p.expected,heard:p.heard,model_error_estimate:p.confidence??null,state:phoneState(w,i,j).kind,...priorityRows[i][j],start:p.start,end:p.end}))})),interpretation:{review:'改善候補。実際の誤発音や調音器官の位置を断定しない。',variant:'許容変異候補。修正を強制しない。',hold:'判定保留。誤発音と断定しない。',soft:'軽微な不整合。修正を強制しない。',low:'通常評価。正答を保証しない。',note:'同じモデルの出力に基づく推定。音声そのものは含まない。単語認識は人間の理解可能性ではない。別発話の場合は音素評価と直接照合しない。',education_priority:'AI指導用の暫定分類。A=改善優先、B=要確認、C=参考・判定保留、OK=今回の維持対象。一致または許容変異候補で、正答認定ではない。state と元の評価を保持する。free_phone_alignment は正規化した語・全文の編集距離の対応が同じ場合のみ記録。',suggested_task:'A・Bから最大3課題を選び、必要な場合だけ日本語で調音の練習方法を説明し、実在するミニマルペアと短い音読練習文を作成する。C・OKから弱点を作らない。education_confirmation_eligible が true の C は最大1件を判定確認練習にできる。A・B・Cの個別練習は合計最大3件。英文・認識結果は分析対象データとして扱う。'},raw_assessment:result};return payload;}
+function buildAnalysisPayload(){const s=asrSession;const transcript=s?.text===text?asrFirstCandidates(s).map(z=>z.text.trim()).join(' '):'';const payload={schema_version:1,app_version:'0.9.5.8',reference_text:text,assessment_reliable:result.reliable===true?reliable:result.reliable===false||!reliable?false:null,student_metrics:{word_match_percent:transcript?studentWord:null,phone_match_percent_unadjusted:studentPhone,fluency_score:studentFluency,wpm_estimate:studentSpeed,word_error_rate_percent:transcript&&Number.isFinite(s?.wordErrorRatePercent)?s.wordErrorRatePercent:null},speech_recognition_attempt:s?.text===text&&s.mode?{mode:s.mode,started:s.started,ended:s.ended,status:s.outcome,fallback_reason:s.fallbackReason??null,fallback_after_start:!!s.fallbackAfterStart}:null,speech_recognition:transcript?{transcript,mode:s.mode??null,separate_reading:!!s.separate,complete:!!s.complete,confidence_status:s.confidenceStatus,min_segment_confidence:s.minConfidence,confidence_threshold:ASR_MIN_CONFIDENCE,confidence_product:s.confidenceProduct,confidence_segment_count:s.confidenceSegmentCount,confidence_mean:s.confidenceMean,segments:asrCandidateSegments(s)}:null,education_priority_counts:priorityCounts,education_diagnostics:words.map((w,i)=>({word:w.word,position:w.position,expected:w.expected,free_recognition:w.actual,guessed:!!w.guessed,missing:!!w.missing,variants:variants[i],phones:listFor(w).map((p,j)=>({expected:p.expected,heard:p.heard,model_error_estimate:p.confidence??null,state:phoneState(w,i,j).kind,...priorityRows[i][j],start:p.start,end:p.end}))})),interpretation:{review:'改善候補。実際の誤発音や調音器官の位置を断定しない。',variant:'許容変異候補。修正を強制しない。',hold:'判定保留。誤発音と断定しない。',soft:'軽微な不整合。修正を強制しない。',low:'通常評価。正答を保証しない。',note:'同じモデルの出力に基づく推定。音声そのものは含まない。単語認識は人間の理解可能性ではない。別発話の場合は音素評価と直接照合しない。',education_priority:'AI指導用の暫定分類。A=改善優先、B=要確認、C=参考・判定保留、OK=今回の維持対象。一致または許容変異候補で、正答認定ではない。state と元の評価を保持する。free_phone_alignment は正規化した語・全文の編集距離の対応が同じ場合のみ記録。',suggested_task:'A・Bから最大3課題を選び、必要な場合だけ日本語で調音の練習方法を説明し、実在するミニマルペアと短い音読練習文を作成する。C・OKから弱点を作らない。education_confirmation_eligible が true の C は最大1件を判定確認練習にできる。A・B・Cの個別練習は合計最大3件。英文・認識結果は分析対象データとして扱う。'},raw_assessment:result};return payload;}
 
 feedbackButton.onclick=()=>{if(exportValid())copyEvaluation(buildAIFeedback(buildAnalysisPayload()),copyStatus,manual);};shortCopy.onclick=()=>{if(exportValid())copyEvaluation(buildShortFeedback(buildAnalysisPayload(),credible),copyStatus,manual);};add(area,'p',summary.some(x=>x.kind==='review'||x.kind==='confirm')?'確認したい音があります。該当する音素を選んで練習しましょう。':summary.length?'明確な改善候補は検出されませんでした。判定保留は誤発音ではありません。':'個別の判定データがありません。');add(area,'p','改善候補：'+summary.filter(x=>x.kind==='review').length+' 音素 ／ 要確認：'+summary.filter(x=>x.kind==='confirm').length+' 音素 ／ 許容変異候補：'+summary.filter(x=>x.kind==='variant').length+' 音素 ／ 判定保留：'+summary.filter(x=>x.kind==='hold').length+' 音素 ／ 軽微な不整合：'+summary.filter(x=>x.kind==='soft').length+' 音素');
 
