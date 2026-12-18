@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vosk Confidence Test v1.0</title>
+<style>
+:root{color-scheme:light;font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2e3d;background:#f2f5f7}*{box-sizing:border-box}body{margin:0}main{max-width:1040px;margin:auto;padding:24px 18px 40px}h1{font-size:clamp(1.55rem,4vw,2.2rem);line-height:1.25;margin:0 0 5px;letter-spacing:-.03em}h2{font-size:1.11rem;margin:0 0 12px}p{margin:7px 0}small,.muted{color:#526576;font-size:.88rem}section{background:#fff;border:1px solid #dce4e8;border-radius:12px;padding:19px;margin:14px 0}.eyebrow{font-size:.78rem;font-weight:700;color:#236c6a;letter-spacing:.07em}button{font:inherit;font-weight:650;border-radius:7px;padding:9px 15px;border:1px solid #aab9c3;background:#fff;color:#223642;cursor:pointer;line-height:1.35}button.primary{background:#186a69;border-color:#186a69;color:white}button:disabled{opacity:.43;cursor:not-allowed}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #78c6c1;outline-offset:2px}textarea,input,select{font:inherit;padding:10px;border:1px solid #bccbd3;border-radius:7px;background:#fff;color:inherit;max-width:100%}textarea{width:100%;min-height:100px;resize:vertical;line-height:1.5}input[type=text]{width:100%}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.status{padding:10px 12px;background:#ecf5f4;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}.status.error,.warning{background:#fff2df;color:#75451a;padding:10px 12px;border-radius:7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.metric{background:#f5f8fa;border-radius:8px;padding:11px}.metric span{display:block;font-size:.82rem;color:#526576}.metric strong{display:block;font-size:1.55rem;line-height:1.4;font-variant-numeric:tabular-nums}.transcript{background:#f5f8fa;border-radius:7px;padding:12px;overflow-wrap:anywhere;min-height:48px}.table-scroll{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:left}th,td{padding:8px;border-bottom:1px solid #e0e7ec}th{position:sticky;top:0;background:#f0f4f6}td.number{font-variant-numeric:tabular-nums}td .bar{height:6px;border-radius:4px;background:#3e9691;margin-top:4px;max-width:100%}.time{font-variant-numeric:tabular-nums;font-size:1.1rem;font-weight:700}.diff{display:flex;flex-wrap:wrap;gap:6px}.diff span{padding:2px 6px;border-radius:4px;background:#f1f5f7}.diff .error{background:#fff0e2;color:#8b4515}.stack{display:flex;flex-direction:column;gap:8px}audio{width:100%;margin-top:7px}summary{cursor:pointer;font-weight:600}pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.76rem}a{color:#186a69}code{font-size:.88em}label{display:block;font-size:.9rem;font-weight:600}#copyStatus{min-height:1.4em}footer{font-size:.83rem;color:#526576} @media(max-width:540px){main{padding:16px 10px}section{padding:13px}button{padding:9px 11px}.metric strong{font-size:1.3rem}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">ENGLISH PRONUNCIATION LAB — 独立試験</div>
+<h1>Vosk 音声認識・信頼度テスト</h1>
+<p class="muted">v1.0 ｜ ブラウザ内の英語音声認識（Web Speech APIは使用しません）</p>
+<section>
+<h2>1. テストする英文</h2>
+<label for="reference">入力英文（認識エンジンには渡さず、採点後の比較にだけ使用します）</label>
+<textarea id="reference" spellcheck="false">Last Saturday, my friend and I went to the park by train.</textarea>
+<div class="controls"><button id="shortText">短い例文</button><button id="longText">3文の例文</button><button id="clearText">英文をクリア</button></div>
+<label for="scenario">音読条件</label><select id="scenario"><option value="exact">表示された英文をそのまま読む</option><option value="changed">一部を意図的に変えて読む</option><option value="unclear">ゆっくり・不明瞭に読む</option><option value="other">その他</option></select>
+<label for="note" style="margin-top:8px">実験メモ（任意：端末名・OS・ブラウザなど）</label><input type="text" id="note" placeholder="例：Windows 11 / Edge 155">
+</section>
+<section>
+<h2>2. モデルを準備する</h2>
+<p>初回は約40MBの英語モデルと実行ライブラリを取得します。音声はブラウザ内で処理されます。認識モデルの準備後はネットワークを切断して試すこともできます。</p>
+<div id="protocolWarning" class="warning" hidden></div>
+<div class="controls"><button id="load" class="primary">モデル準備</button></div>
+<div id="modelStatus" class="status" role="status">未準備</div>
+<details style="margin-top:12px"><summary>モデル・実行環境の詳細</summary><p class="muted">vosk-browser 0.0.8 / vosk-model-small-en-us-0.15 / en-US / 16kHz mono</p>
+<label for="modelUrl">モデルURL（標準のままで使用してください。自分で配信する場合は変更可能）</label><input type="text" id="modelUrl" value="https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz">
+<pre id="env"></pre></details>
+</section>
+<section>
+<h2>3. 音読・録音</h2>
+<div class="controls"><button id="start" class="primary" disabled>● 録音開始</button><button id="stop" disabled>■ 録音終了・認識</button><span class="time" id="timer">0:00 / 0:40</span></div>
+<div id="recordStatus" class="status" role="status">モデル準備後に録音できます。</div>
+<audio id="playback" controls hidden></audio>
+<p class="muted">録音は最大40秒。録音した同じ音声を16kHzモノラルに変換してVoskに渡します。音声ファイルのアップロードは行いません。</p>
+</section>
+<section>
+<h2>4. 認識結果・信頼度</h2>
+<div class="grid">
+<div class="metric"><span>単語一致率</span><strong id="match">—</strong></div>
+<div class="metric"><span>平均信頼度</span><strong id="mean">—</strong></div>
+<div class="metric"><span>最小信頼度</span><strong id="min">—</strong></div>
+<div class="metric"><span>WER</span><strong id="wer">—</strong></div>
+<div class="metric"><span>1未満の数値</span><strong id="variable">—</strong></div>
+</div>
+<p id="confidenceStatus" class="muted">認識後に、confidenceの取得状況を表示します。</p>
+<h3 style="font-size:1rem;margin:16px 0 6px">認識英文</h3><div class="transcript" id="transcript">—</div>
+<h3 style="font-size:1rem;margin:16px 0 6px">元の英文との比較</h3><div class="diff" id="diff"></div>
+<h3 style="font-size:1rem;margin:16px 0 6px">単語ごとの認識データ</h3>
+<div class="table-scroll"><table><thead><tr><th>#</th><th>認識単語</th><th>Confidence（%）</th><th>原値</th><th>時刻（秒）</th></tr></thead><tbody id="words"></tbody></table></div>
+<p class="muted">単語一致率は、編集距離で対応づけた一致語数÷入力語数です。WERは（置換＋脱落＋挿入）÷入力語数です。平均信頼度はVoskが返した有効な単語別confの単純平均です。発音の正確さや、人への伝達率とは別の指標で、Web Speech APIのconfidenceと同じ尺度とは限りません。</p>
+</section>
+<section>
+<h2>5. 比較実験の記録</h2>
+<div class="controls"><button id="copy" disabled>実験結果JSONをコピー</button><button id="save" disabled>実験結果JSONを保存</button><button id="clearLog" disabled>履歴をクリア</button></div><div id="copyStatus" class="muted" role="status"></div>
+<div class="table-scroll"><table><thead><tr><th>回</th><th>条件</th><th>結果</th><th>単語一致率</th><th>平均信頼度</th><th>1未満</th><th>認識時間</th></tr></thead><tbody id="history"></tbody></table></div>
+<details style="margin-top:10px"><summary>実験JSON（生データ・環境情報）</summary><pre id="json">まだ実験データがありません。</pre></details>
+</section>
+<footer><p>実行方法：HTTPS（GitHub Pagesなど）または localhost。ファイルを直接開く方法（file://）はVoskのWorkerが正常に動作しない場合があるため、この試験版では使用しません。</p><p>出典：<a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener noreferrer">Vosk</a> · <a href="https://alphacephei.com/vosk/models" target="_blank" rel="noopener noreferrer">English model (Apache-2.0)</a> · <a href="https://github.com/ccoreilly/vosk-browser" target="_blank" rel="noopener noreferrer">Vosk-Browser (Apache-2.0)</a></p></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LIB="https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js";
+const SAMPLE="Last Saturday, my friend and I went to the park by train.";
+const LONG=SAMPLE+"\nWe brought a small bag of food and found a place to sit.\nThen a little dog came over and looked at our food.";
+const RATE=16000, MAX_SECONDS=40, CHUNK=32000;
+let model=null, loadedUrl=null, modelMs=null, phase="unloaded", recorder=null, stream=null, interval=null, autoStop=null, audioUrl=null, run=null, trials=[], modelAttempts=[];
+const environment=()=>({user_agent:navigator.userAgent,platform:navigator.userAgentData?.platform||navigator.platform,brands:navigator.userAgentData?.brands||null,secure_context:isSecureContext,protocol:location.protocol,online:navigator.onLine,wasm:typeof WebAssembly!=="undefined",worker:typeof Worker!=="undefined",media_recorder:typeof MediaRecorder!=="undefined",mic_api:!!navigator.mediaDevices?.getUserMedia,hardware_concurrency:navigator.hardwareConcurrency||null,device_memory_gb:navigator.deviceMemory||null});
+const allowedProtocol=()=>location.protocol==="https:"||(location.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(location.hostname));
+const validNumber=v=>typeof v==="number"&&Number.isFinite(v);
+const validConf=v=>validNumber(v)&&v>=0&&v<=1;
+const fmt=v=>validNumber(v)?(v*100).toFixed(2)+"%":"—";
+const sec=v=>validNumber(v)?v.toFixed(2):"—";
+const elapsed=t=>Math.round(performance.now()-t);
+function tokens(text){return String(text||"").toLowerCase().replace(/[’']/g,"").match(/[a-z0-9]+/g)||[];}
+function compare(ref,heard){
+ const a=tokens(ref),b=tokens(heard),d=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
+ for(let i=0;i<=a.length;i++)d[i][0]=i;
+ for(let j=0;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));
+ let i=a.length,j=b.length,m=0,s=0,del=0,ins=0,alignment=[];
+ while(i||j){
+  if(i&&j&&d[i][j]===d[i-1][j-1]+(a[i-1]!==b[j-1])){const eq=a[i-1]===b[j-1];alignment.push({type:eq?"match":"substitution",expected:a[--i],heard:b[--j]});if(eq)m++;else s++;}
+  else if(i&&d[i][j]===d[i-1][j]+1){del++;alignment.push({type:"deletion",expected:a[--i],heard:null});}
+  else{ins++;alignment.push({type:"insertion",expected:null,heard:b[--j]});}
+ }
+ return {reference_words:a.length,recognized_words:b.length,matches:m,substitutions:s,deletions:del,insertions:ins,word_match:a.length?m/a.length:null,wer:a.length?(s+del+ins)/a.length:null,alignment:alignment.reverse()};
+}
+function summarize(segments){
+ const seen=new Set(), included=[], duplicateSegments=[];
+ for(const item of segments){
+  const r=item.result||{}, ww=Array.isArray(r.result)?r.result:[];
+  // Only suppress proven duplicate timed segments; repeated text by itself is not a duplicate.
+  const key=ww.length&&ww.every(w=>validNumber(w.start)&&validNumber(w.end))?JSON.stringify(ww.map(w=>[w.word,w.start,w.end])):null;
+  if(key&&seen.has(key)){duplicateSegments.push(item);continue;}if(key)seen.add(key);
+  if(String(r.text||"").trim()||ww.length)included.push(r);
+ }
+ const words=included.flatMap(r=>{
+  const data=Array.isArray(r.result)?r.result:[];
+  if(data.length)return data.map(w=>({word:String(w.word??""),confidence:validConf(w.conf)?w.conf:null,start:validNumber(w.start)?w.start:null,end:validNumber(w.end)?w.end:null}));
+  return tokens(r.text).map(word=>({word,confidence:null,start:null,end:null}));
+ });
+ const transcript=included.map(r=>String(r.text||"").trim()||(Array.isArray(r.result)?r.result.map(w=>w.word).join(" "):"")).filter(Boolean).join(" ");
+ const conf=words.map(w=>w.confidence).filter(validConf);
+ const missing=words.length-conf.length, below=conf.filter(c=>c<1).length;
+ return {transcript,words,duplicate_segment_count:duplicateSegments.length,confidence:{count:conf.length,word_count:words.length,missing,below_one:below,all_one:conf.length>0&&missing===0&&below===0,mean:conf.length?conf.reduce((s,v)=>s+v,0)/conf.length:null,min:conf.length?Math.min(...conf):null,max:conf.length?Math.max(...conf):null}};
+}
+function status(id,msg,error=false){$(id).textContent=msg;$(id).className="status"+(error?" error":"");}
+function updateButtons(){
+ const busy=["loading","requesting","recording","processing"].includes(phase);
+ $("load").disabled=busy||!allowedProtocol()||!isSecureContext;
+ $("start").disabled=phase!=="ready";
+ $("stop").disabled=phase!=="recording";
+ for(const id of ["reference","scenario","note","shortText","longText","clearText","modelUrl"])$(id).disabled=busy;
+ $("copy").disabled=$("save").disabled=$("clearLog").disabled=busy||!(trials.length||modelAttempts.length);
+}
+function setPhase(p){phase=p;updateButtons();}
+function loadScript(){
+ if(window.Vosk?.Model)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement("script");s.src=LIB;s.async=true;
+  const timer=setTimeout(()=>{s.remove();reject(new Error("ライブラリ取得がタイムアウトしました"));},35000);
+  s.onload=()=>{clearTimeout(timer);window.Vosk?.Model?resolve():reject(new Error("Vosk.Modelが見つかりません"));};
+  s.onerror=()=>{clearTimeout(timer);s.remove();reject(new Error("ライブラリを取得できません。学校のフィルタリング・ネット接続を確認してください。"));};document.head.append(s);
+ });
+}
+async function prepare(){
+ if(!allowedProtocol()||!isSecureContext)return;
+ if(phase==="loading")return;
+ let url;try{url=new URL($("modelUrl").value.trim(),location.href);if(!["https:","http:"].includes(url.protocol))throw Error("HTTP(S) URLを指定してください");}catch(e){status("modelStatus",e.message,true);return;}
+ if(model&&model.ready&&loadedUrl===url.href){status("modelStatus","準備済み（同じモデルを再利用します）");return;}
+ const t=performance.now(),attempt={started_at:new Date().toISOString(),model_url:url.href,environment:environment()};
+ let candidate=null;
+ setPhase("loading");status("modelStatus","実行ライブラリを取得中…");
+ try{
+  if(model)try{model.terminate();}catch{}model=null;loadedUrl=null;
+  await loadScript();status("modelStatus","モデルを取得・展開中…（初回は時間がかかります）");
+  candidate=new Vosk.Model(url.href,-1);
+  await new Promise((resolve,reject)=>{
+   let timer;const cleanup=()=>{clearTimeout(timer);candidate.removeEventListener("load",onLoad);candidate.removeEventListener("error",onError);};
+   const done=(err)=>{cleanup();err?reject(err):resolve();};
+   const onLoad=e=>done(e.detail?.result===true?null:new Error("モデル読み込みに失敗しました"));
+   const onError=e=>done(new Error(String(e.detail?.error||"モデル初期化エラー")));
+   candidate.addEventListener("load",onLoad);candidate.addEventListener("error",onError);
+   timer=setTimeout(()=>done(new Error("モデル準備が180秒でタイムアウトしました")),180000);
+  });
+  model=candidate;loadedUrl=url.href;modelMs=elapsed(t);attempt.status="ready";status("modelStatus","準備完了（"+(modelMs/1000).toFixed(2)+"秒）。録音開始を押してください。");setPhase("ready");status("recordStatus","録音できます。");
+ }catch(e){try{candidate?.terminate();}catch{}attempt.status="error";attempt.error=String(e?.message||e);status("modelStatus",attempt.error+"\nHTTP(S) 配信、モデルURL、フィルタリングを確認してください。",true);setPhase("unloaded");}
+ finally{attempt.duration_ms=elapsed(t);modelAttempts.push(attempt);renderHistory();updateButtons();}
+}
+function releaseMic(){clearInterval(interval);clearTimeout(autoStop);interval=autoStop=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+function clock(){const n=run?Math.min(MAX_SECONDS,Math.floor((performance.now()-run.startTick)/1000)):0;$("timer").textContent=Math.floor(n/60)+":"+String(n%60).padStart(2,"0")+" / 0:40";}
+function resetResults(){
+ for(const id of ["match","mean","min","wer","variable"])$(id).textContent="—";
+ $("transcript").textContent="—";$("diff").replaceChildren();$("words").replaceChildren();$("confidenceStatus").textContent="認識後に表示します。";$("confidenceStatus").className="muted";
+ if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}$("playback").removeAttribute("src");$("playback").hidden=true;
+}
+async function start(){
+ if(phase!=="ready")return;
+ const ref=$("reference").value.trim();if(!tokens(ref).length){status("recordStatus","比較する英文を入力してください。",true);return;}
+ if(tokens(ref).length>200||ref.length>3000){status("recordStatus","試験用の英文は200語以内にしてください。",true);return;}
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){status("recordStatus","この環境ではマイク録音APIを利用できません。",true);return;}
+ resetResults();$("timer").textContent="0:00 / 0:40";
+ const trial={number:trials.length+1,started_at:new Date().toISOString(),environment_start:environment(),reference:ref,scenario:$("scenario").value,note:$("note").value,model_url:loadedUrl,model_load_ms:modelMs,source:"microphone",sample_rate:RATE,grammar:null,status:"recording",raw_segments:[],events:[]};
+ run={trial,chunks:[],startTick:0,finished:false};setPhase("requesting");status("recordStatus","マイクの許可を待っています…");
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
+  const rawSettings=stream.getAudioTracks()[0]?.getSettings?.()||{}; const {deviceId,groupId,...safeSettings}=rawSettings; trial.audio_settings=safeSettings;
+  const mime=["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+  recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  const recordingRun=run;
+  recorder.ondataavailable=e=>{if(run===recordingRun&&e.data?.size)recordingRun.chunks.push(e.data);};
+  recorder.onstop=()=>{if(run===recordingRun)finishRecording();};
+  recorder.onerror=e=>{if(run===recordingRun)failTrial(e.error||new Error("録音エラー"));};
+  recorder.start();run.startTick=performance.now();trial.mime_type=recorder.mimeType;setPhase("recording");status("recordStatus","録音中です。英文を読んでください。");clock();interval=setInterval(clock,200);autoStop=setTimeout(stop,MAX_SECONDS*1000);
+ }catch(e){failTrial(e);}
+}
+function stop(){if(phase!=="recording")return;clock();clearInterval(interval);clearTimeout(autoStop);interval=autoStop=null;setPhase("processing");status("recordStatus","録音を終了しています…");try{recorder.stop();}catch(e){failTrial(e);}}
+function finishTrial(trial){trial.finished_at=new Date().toISOString();trial.environment_end=environment();trials.push(trial);run=null;releaseMic();recorder=null;setPhase(model?.ready?"ready":"unloaded");renderHistory();updateButtons();}
+function failTrial(e){if(!run||run.finished)return;run.finished=true;const t=run.trial;t.status="error";t.error=String(e?.message||e);if(recorder?.state==="recording"){recorder.onstop=null;try{recorder.stop();}catch{}}status("recordStatus","失敗："+t.error,true);finishTrial(t);}
+async function decode(blob){
+ const AC=window.AudioContext||window.webkitAudioContext, OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!AC||!OAC)throw new Error("音声デコードAPIが利用できません");
+ const ac=new AC();let decoded;try{decoded=await ac.decodeAudioData(await blob.arrayBuffer());}finally{try{await ac.close();}catch{}}
+ if(decoded.duration<0.3)throw new Error("録音が短すぎます（0.3秒未満）");
+ const offline=new OAC(1,Math.max(1,Math.ceil(decoded.duration*RATE)),RATE);
+ const src=offline.createBufferSource();src.buffer=decoded;src.connect(offline.destination);src.start();
+ return {buffer:await offline.startRendering(),duration:decoded.duration,original_sample_rate:decoded.sampleRate,original_channels:decoded.numberOfChannels};
+}
+function queryRecognizer(rec,action,expectFinal=false){
+ return new Promise((resolve,reject)=>{
+  let timer;const cleanup=()=>{clearTimeout(timer);for(const [name,fn] of handlers)rec.removeEventListener(name,fn);};
+  const done=(err,msg)=>{cleanup();err?reject(err):resolve(msg);};
+  const handlers=[["result",e=>done(null,{kind:"result",message:e.detail})],["error",e=>done(new Error(String(e.detail?.error||"Vosk認識エラー")))]];
+  if(!expectFinal)handlers.push(["partialresult",e=>done(null,{kind:"partialresult",message:e.detail})]);
+  for(const [name,fn] of handlers)rec.addEventListener(name,fn);
+  timer=setTimeout(()=>done(new Error("認識応答が60秒でタイムアウトしました")),60000);
+  try{action();}catch(e){done(e);}
+ });
+}
+async function recognize(data,trial){
+ const rec=new model.KaldiRecognizer(RATE);rec.setWords(true);
+ const total=Math.ceil(data.length/CHUNK);
+ try{
+  for(let offset=0,i=0;offset<data.length;offset+=CHUNK,i++){
+   const chunk=data.subarray(offset,Math.min(data.length,offset+CHUNK));
+   const result=await queryRecognizer(rec,()=>rec.acceptWaveformFloat(chunk,RATE));
+   trial.events.push({kind:result.kind,chunk:i+1});
+   if(result.kind==="result")trial.raw_segments.push({source:"chunk",chunk:i+1,result:result.message?.result||{}});
+   status("recordStatus","Voskで認識中… "+(i+1)+" / "+total+" チャンク");
+  }
+  const final=await queryRecognizer(rec,()=>rec.retrieveFinalResult(),true);
+  trial.events.push({kind:"final_flush"});
+  trial.raw_segments.push({source:"final_flush",result:final.message?.result||{}});
+ }finally{try{rec.remove();}catch{}}
+ return summarize(trial.raw_segments);
+}
+async function finishRecording(){
+ if(!run||run.finished)return;const r=run,t=r.trial;releaseMic();setPhase("processing");
+ try{
+  const blob=new Blob(r.chunks,{type:recorder.mimeType||r.chunks[0]?.type||"audio/webm"});r.chunks=[];
+  if(!blob.size)throw new Error("録音データが空です");
+  audioUrl=URL.createObjectURL(blob);$("playback").src=audioUrl;$("playback").hidden=false;
+  status("recordStatus","録音を16kHzモノラルに変換中…");const decodeStart=performance.now();const audio=await decode(blob);
+  t.recording_duration=audio.duration;t.decode_ms=elapsed(decodeStart);t.original_sample_rate=audio.original_sample_rate;t.original_channels=audio.original_channels;
+  const inferStart=performance.now();const result=await recognize(audio.buffer.getChannelData(0),t);
+  t.recognition_ms=elapsed(inferStart);t.real_time_factor=t.recognition_ms/1000/t.recording_duration;
+  t.result=result;t.status=result.transcript.trim()?"complete":"no_result";t.comparison=t.status==="complete"?compare(t.reference,result.transcript):null;r.finished=true;
+  renderResult(t);
+  status("recordStatus",t.status==="complete"?"認識完了（録音 "+t.recording_duration.toFixed(2)+"秒／認識 "+(t.recognition_ms/1000).toFixed(2)+"秒）":"音声認識結果なし。無音や短い音声などを確認してください。",t.status!=="complete");finishTrial(t);
+ }catch(e){failTrial(e);}
+}
+function renderResult(t){
+ const r=t.result,c=r.confidence,x=t.comparison;
+ $("transcript").textContent=r.transcript||"認識結果なし";
+ $("match").textContent=fmt(x?.word_match);$("wer").textContent=fmt(x?.wer);$("mean").textContent=fmt(c.mean);$("min").textContent=fmt(c.min);$("variable").textContent=c.count?c.below_one+" / "+c.count:"—";
+ $("confidenceStatus").textContent=!c.count?"有効なconfidenceが取得できませんでした。":c.all_one?"全単語のconfidenceが1.0です。固定値の可能性があるため、数値だけで認識品質を判断しないでください。":(c.below_one?"1未満の値を "+c.below_one+" 件取得しました。":"取得値はすべて1.0です。")+(c.missing?" 未取得 "+c.missing+" 件。平均は取得できた値のみ。":"")+"　取得 "+c.count+" / "+c.word_count+" 語";
+ $("confidenceStatus").className=c.all_one?"warning":"muted";
+ $("diff").replaceChildren();
+ for(const op of x?.alignment||[]){const span=document.createElement("span");span.className=op.type==="match"?"":"error";span.textContent=op.type==="match"?op.expected:op.type==="substitution"?op.expected+" → "+op.heard:op.type==="deletion"?op.expected+"（未認識）":"＋"+op.heard;$("diff").append(span);}
+ $("words").replaceChildren();
+ r.words.forEach((w,i)=>{const tr=document.createElement("tr");const vals=[i+1,w.word,fmt(w.confidence),w.confidence===null?"—":String(w.confidence),sec(w.start)+" – "+sec(w.end)];vals.forEach((v,j)=>{const td=document.createElement("td");td.textContent=v;if(j>=2)td.className="number";if(j===2&&validConf(w.confidence)){const bar=document.createElement("div");bar.className="bar";bar.style.width=(w.confidence*100)+"%";td.append(bar);}tr.append(td);});$("words").append(tr);});
+}
+function exportData(){return {test:"vosk-confidence-test-v1.0",exported_at:new Date().toISOString(),environment:environment(),library_url:LIB,model:"vosk-model-small-en-us-0.15 (default)",recognition_type:"local_vosk_wasm",confidence_method:"mean of valid per-word conf, no rounding in JSON; not Web Speech API confidence",model_attempts:modelAttempts,trials};}
+function renderHistory(){
+ $("history").replaceChildren();
+ for(const t of trials){const row=document.createElement("tr"),c=t.result?.confidence;[t.number,t.scenario,t.status,fmt(t.comparison?.word_match),fmt(c?.mean),c?.count?c.below_one+"/"+c.count:"—",validNumber(t.recognition_ms)?(t.recognition_ms/1000).toFixed(2)+"秒":"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;row.append(td);});$("history").append(row);}
+ $("json").textContent=trials.length||modelAttempts.length?JSON.stringify(exportData(),null,2):"まだ実験データがありません。";
+}
+async function copy(){
+ const txt=JSON.stringify(exportData(),null,2);try{await navigator.clipboard.writeText(txt);$("copyStatus").textContent="実験JSONをコピーしました。";}catch{const a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.left="-1000px";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy");}catch{}a.remove();$("copyStatus").textContent=ok?"実験JSONをコピーしました。":"コピーできませんでした。JSON保存を使用してください。";}
+}
+function save(){const u=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="vosk-confidence-test-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
+$("load").onclick=prepare;$("start").onclick=start;$("stop").onclick=stop;$("shortText").onclick=()=>$("reference").value=SAMPLE;$("longText").onclick=()=>$("reference").value=LONG;$("clearText").onclick=()=>$("reference").value="";$("copy").onclick=copy;$("save").onclick=save;$("clearLog").onclick=()=>{if(confirm("実験履歴をクリアしますか？")){trials=[];modelAttempts=[];renderHistory();updateButtons();$("copyStatus").textContent="履歴をクリアしました。";}};
+$("env").textContent=JSON.stringify(environment(),null,2);
+if(!allowedProtocol()||!isSecureContext){$("protocolWarning").hidden=false;$("protocolWarning").textContent="このページはHTTPSまたはlocalhostで開いてください。WindowsではHTMLのあるフォルダで py -m http.server 8000、Macでは python3 -m http.server 8000 を実行し、http://localhost:8000/vosk-confidence-test.html を開きます。";}
+updateButtons();
+</script>
+</body></html>
