@@ -12,7 +12,7 @@ body{max-width:1280px;padding:8px 12px;margin:auto;font-size:14px}header{display
 
 .legend-ticks{display:flex;justify-content:space-between;margin-top:2px}.red-legend{height:12px;border:1px solid #b9b9b9;border-radius:4px;background:linear-gradient(to right,#fff,#c51f30)}.word-nav button,.phone{border:1px solid #b9b9b9}.phone[aria-pressed=true]{outline:2px solid #176b87;outline-offset:1px}.phone-row{display:flex;flex-wrap:wrap}.phone{font-family:inherit;min-height:46px}.diagnosis{border-top:1px solid #ddd;margin-top:8px;padding-top:5px}.variant-note{border-left:3px solid #176b87;padding-left:7px}.clip-player[hidden]{display:none}.word-detail{max-height:360px}.playback{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.playback audio{flex-basis:100%}.lexical{margin-top:6px}.results p{overflow-wrap:anywhere}.word-nav button{border-color:#b9b9b9}@media(max-width:480px){.word-detail{max-height:none}.phone{min-width:44px;min-height:44px}}
 .asr-diff mark{background:#fce1e4;color:#822029;padding:2px 3px;border-radius:3px}.asr-diff span{padding:2px 3px}.asr-diff{line-height:1.9;overflow-wrap:anywhere}#asrText{white-space:pre-wrap;overflow-wrap:anywhere}
-progress{width:100%;height:12px;accent-color:#176b87}progress[hidden]{display:none}.research{margin-top:8px;border-top:1px solid #ddd;padding-top:6px}.research summary{cursor:pointer}.research canvas{width:100%;height:100px;border:1px solid #ddd}
+progress{width:100%;height:12px;accent-color:#176b87}progress[hidden],#voskProgressWrap[hidden]{display:none}#voskProgressWrap{margin:6px 0 2px;color:#17465c}#voskProgressText{display:block;overflow-wrap:anywhere}.research{margin-top:8px;border-top:1px solid #ddd;padding-top:6px}.research summary{cursor:pointer}.research canvas{width:100%;height:100px;border:1px solid #ddd}
  .student-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.student-metric{background:#eef5f8;border-radius:8px;padding:8px 12px;min-width:0}.student-metric strong{display:block;font-size:30px;color:#17465c;line-height:1.3;font-variant-numeric:tabular-nums}.student-metric small{display:block}.student-guide{padding:7px 0;color:#17465c}.student-guide[hidden]{display:none}#studentNote{font-size:12px}#asrRetry{background:#176b87;font-weight:bold}@media(max-width:760px){.student-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.student-metric:last-child{grid-column:1/-1}.student-metric{padding:8px}.student-metric strong{font-size:26px}}@media(max-width:480px){.student-metric{padding:6px}.student-metric strong{font-size:24px}.student-metric small{font-size:11px}}
 /* Five visible text lines, including at narrow viewport widths. */
 #english{line-height:1.5;min-height:calc(7.5em + 16px);height:calc(7.5em + 16px);display:block}
@@ -37,7 +37,7 @@ We brought a small bag of food and found a place to sit.
 Then a little dog came over and looked at our food.</textarea><button type="button" id="clearEnglish">英文をクリア</button><button type="button" id="reloadPage">ページを再読み込み</button></section>
 <div class="controls">
 <section><h2>2. 模範音声</h2><select id="voice" aria-label="英語音声の種類"></select><div class="speed"><label for="speed">速度：<span id="speedValue">0.8</span>倍</label><input id="speed" type="range" min="0.5" max="1.3" step="0.1" value="0.8"></div><button id="speak">▶ 模範音声</button><button id="speakSelection" type="button">▶ 選択単語</button><button id="cancel">停止</button><p id="ttsStatus" role="status"></p></section>
-<section><h2>3. 録音・再生</h2><div class="duration"><label for="duration">最大録音時間</label><select id="duration"><option value="20">20秒</option><option value="60" selected>60秒</option><option value="120">120秒</option><option value="180">180秒</option></select><span id="elapsed" aria-live="off">0:00</span></div><fieldset style="margin:6px 0;padding:5px 8px;border:1px solid #d5dbe3;border-radius:5px;font-size:13px"><legend>英文認識エンジン</legend><label><input type="radio" id="asrWeb" name="asrEngine" value="web_speech" checked> Web Speech API（既定）</label> <label><input type="radio" id="asrVosk" name="asrEngine" value="vosk"> Vosk（試験）</label><div><small>端末・ブラウザによってWeb Speech APIで認識できない場合や、信頼度が100%に固定される場合があります。そのときはVoskを選んで試してください。Voskは端末内で認識します。初回は約40MBのモデル取得・展開に時間がかかることがあります。</small></div></fieldset><small>Web Speech APIは端末内認識を優先し、利用できない場合はブラウザの既定を使います（音声が外部に送られる場合があります）。学校の利用方針に従ってください。</small><br><button id="record">● 録音開始</button><button id="stop" disabled>録音終了</button><audio id="player" controls></audio><p id="status" role="status">録音できます。</p></section>
+<section><h2>3. 録音・再生</h2><div class="duration"><label for="duration">最大録音時間</label><select id="duration"><option value="20">20秒</option><option value="60" selected>60秒</option><option value="120">120秒</option><option value="180">180秒</option></select><span id="elapsed" aria-live="off">0:00</span></div><fieldset style="margin:6px 0;padding:5px 8px;border:1px solid #d5dbe3;border-radius:5px;font-size:13px"><legend>英文認識エンジン</legend><label><input type="radio" id="asrWeb" name="asrEngine" value="web_speech" checked> Web Speech API（既定）</label> <label><input type="radio" id="asrVosk" name="asrEngine" value="vosk"> Vosk（試験）</label><div><small>端末・ブラウザによってWeb Speech APIで認識できない場合や、信頼度が100%に固定される場合があります。そのときはVoskを選んで試してください。Voskは端末内で認識します。初回は約40MBのモデル取得・展開に時間がかかることがあります。</small></div></fieldset><button id="record">● 録音開始</button><button id="stop" disabled>録音終了</button><audio id="player" controls></audio><p id="status" role="status">録音できます。</p><div id="voskProgressWrap" hidden><small id="voskProgressText" role="status">Vosk：録音終了後に認識します。</small><progress id="voskProgress" max="100" value="0" aria-label="Vosk処理進捗" aria-describedby="voskProgressText"></progress></div></section>
 <section><h2>4. 発音評価</h2><button id="prepare">モデル準備</button><button id="assess" disabled>採点する</button><progress id="modelProgress" max="100" hidden aria-label="モデル準備進捗"></progress><p id="assessmentStatus" role="status">モデル未準備</p><small>初回は約123MBのモデルをダウンロードします。長時間の採点は端末によって失敗する場合があります。</small></section>
 </div>
 <section aria-labelledby="studentHeading">
@@ -374,6 +374,23 @@ async function asrStart(text,{separate=false}={}){
 }
 
 // Vosk is opt-in. It consumes the already-recorded in-memory blob, never a second mic stream.
+// Preparation has no byte-level progress callback; only known completed recognition units are quantified.
+function syncVoskProgress(){
+ const wrap=$('voskProgressWrap'),bar=$('voskProgress'),label=$('voskProgressText');
+ const vosk=selectedASREngine==='vosk',s=asrSession;
+ wrap.hidden=!vosk;
+ const state=vosk&&s?.mode==='vosk'?s.voskProgress:null;
+ const idle=recordBusy?'Vosk：録音終了後に認識を開始します。':blob?'Vosk：「この録音をVoskで認識」を押してください。':'Vosk：録音終了後に認識します。';
+ label.textContent=state?.message||idle;
+ bar.hidden=!!state?.failed;
+ const value=state?state.value:0;
+ if(Number.isFinite(value))bar.setAttribute('value',String(Math.max(0,Math.min(100,value))));
+ else bar.removeAttribute('value');
+}
+function setVoskProgress(s,message,value=null,failed=false){
+ if(asrSession!==s||s.mode!=='vosk')return;
+ s.voskProgress={message,value,failed};syncVoskProgress();
+}
 function syncEngineControls(){
  const s=asrSession,vosk=selectedASREngine==='vosk',active=!!(s&&!s.ended),
   busy=recordBusy||assessmentBusy||active;
@@ -382,7 +399,8 @@ function syncEngineControls(){
  $('asrEngineLabel').textContent=vosk?'（Voskにはこのように聞こえています）':'（Web Speech APIにはこのように聞こえています）';
  $('asrPrivacy').textContent=vosk?'Voskは録音を端末内で認識します。初回は外部サイトからモデルを取得します。':'端末内認識が利用できない場合は、ブラウザの既定の認識を使います（音声が外部に送られる場合があります）。';
  $('wordGateGuide').textContent=vosk?'Voskの単語一致率は参考値です。Web Speech APIの70%基準は適用しません。':'認識の確信度が70%を下回る区間があると、単語認識は評価されません。';
- $('asrPracticeTarget').textContent=vosk?'単語認識・信頼度は参考（Vosk用の目標値は未設定）':'単語認識と信頼度の【両方】が 92以上';
+ $('asrPracticeTarget').textContent='単語認識と信頼度の【両方】が 92以上';
+ syncVoskProgress();
  $('voskRecognize').hidden=!vosk||!blob||!!(s?.mode==='vosk'&&s.complete);
  $('voskRecognize').disabled=busy||manualPrepareBusy||$('english').value.trim()!==recordedText;
  $('prepare').disabled=manualPrepareBusy||!!(s?.mode==='vosk'&&!s.ended);
@@ -424,10 +442,12 @@ function loadVoskScript(){
  voskScriptPromise.catch(()=>{voskScriptPromise=null;});
  return voskScriptPromise;
 }
-async function prepareVosk(){
+async function prepareVosk(s){
  if(!['http:','https:'].includes(location.protocol)||!window.isSecureContext)throw Error('VoskはHTTPSまたはlocalhostで開いてください（file://不可）。');
  if(voskModel?.ready)return voskModel;
+ setVoskProgress(s,'Vosk：認識ライブラリを準備中…');
  await loadVoskScript();
+ setVoskProgress(s,'Vosk：モデル取得・展開中（初回約40MB）…');
  asrMessage('Vosk：モデル取得・展開中（初回約40MB。最大6分待機）…');
  const model=new window.Vosk.Model(VOSK_MODEL,-1);
  try{
@@ -518,28 +538,36 @@ async function startVoskRecognition(){
  resetRecognitionOnly();
  const clip=blob,s={id:++asrSerial,text:recordedText,mode:'vosk',segments:[],transcript:'',voskWords:[],signatures:new Set(),
  separate:false,started:false,ended:false,complete:false,t:performance.now(),log:[],outcome:null};
- asrSession=s;syncRetry();asrMessage('Vosk：認識を準備中…');logASR(s,'start vosk / recorded audio');
+ asrSession=s;setVoskProgress(s,'Vosk：録音音声を準備中…');syncRetry();asrMessage('Vosk：認識を準備中…');logASR(s,'start vosk / recorded audio');
  let rec;
  try{
   const samples=analyzedSamples||await decodeVoskAudio(clip);
   logASR(s,'decoded '+samples.length+' samples / 16000 Hz');
   if(samples.length<8000||samples.length>(recordLimit+1)*VOSK_RATE)throw Error('録音時間が範囲外です。');
-  const prepStart=performance.now(),model=await prepareVosk();if(asrSession!==s)return;
+  const prepStart=performance.now(),model=await prepareVosk(s);if(asrSession!==s)return;
   logASR(s,'model ready '+Math.round(performance.now()-prepStart)+'ms');
   rec=new model.KaldiRecognizer(VOSK_RATE);rec.setWords(true);s.started=true;
   if($('player').pause)$('player').pause();window.speechSynthesis?.cancel();
   const total=Math.ceil(samples.length/VOSK_CHUNK);
+  // Finalization is one additional unit. Do not report 100% before its reply.
+  setVoskProgress(s,'Vosk：認識中（0%・0 / '+total+'）',0);
   for(let offset=0,i=0;offset<samples.length;offset+=VOSK_CHUNK,i++){
    if(asrSession!==s)return;
    asrMessage('Vosk：認識中… '+(i+1)+' / '+total);
    // The worker may transfer the input buffer: copy only this chunk.
    const chunk=samples.slice(offset,Math.min(samples.length,offset+VOSK_CHUNK));
    const out=await voskQuery(rec,()=>rec.acceptWaveformFloat(chunk,VOSK_RATE));
+   if(asrSession!==s)return;
    if(out.final)addVoskResult(s,out.data);
+   const done=i+1,pct=Math.floor(100*done/(total+1));
+   setVoskProgress(s,'Vosk：認識中（'+pct+'%・'+done+' / '+total+'）',pct);
   }
-  const final=await voskQuery(rec,()=>rec.retrieveFinalResult(),true);addVoskResult(s,final.data);
+  setVoskProgress(s,'Vosk：認識結果を確定中…',Math.floor(100*total/(total+1)));
+  const final=await voskQuery(rec,()=>rec.retrieveFinalResult(),true);if(asrSession!==s)return;addVoskResult(s,final.data);
+  setVoskProgress(s,s.transcript?'Vosk：認識完了（100%）':'Vosk：処理完了（認識結果なし）',100);
   logASR(s,'final flush / '+total+' chunks');finishASR(s,s.transcript?'Vosk：認識完了':'Vosk：認識結果なし（採点対象外）');
  }catch(e){
+  setVoskProgress(s,'Vosk：処理を完了できませんでした。英文認識欄を確認してください。',null,true);
   logASR(s,'error '+e.message);finishASR(s,'Vosk：'+e.message+(s.transcript?'（途中結果・参考）':'（発音評価は利用できます）'));
   // A worker may be unhealthy after a timeout; retry with a new model instance.
   if(asrSession===s){try{voskModel?.terminate()}catch{}voskModel=null;}
