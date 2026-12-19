@@ -42,9 +42,9 @@ progress{width:100%;height:12px;accent-color:#176b87}progress[hidden],#voskProgr
 We brought a small bag of food and found a place to sit.
 Then a little dog came over and looked at our food.</textarea><button type="button" id="clearEnglish">英文をクリア</button><button type="button" id="reloadPage">ページを再読み込み</button></section>
 <div class="controls">
-<section><h2>2. 模範音声</h2><select id="voice" aria-label="英語音声の種類"></select><div class="speed"><label for="speed">速度：<span id="speedValue">0.8</span>倍</label><input id="speed" type="range" min="0.5" max="1.3" step="0.1" value="0.8"></div><button id="speak">▶ 模範音声</button><button id="speakSelection" type="button">▶ 選択範囲を再生</button><button id="cancel">停止</button><p id="ttsStatus" role="status"></p><div class="usage-guide compact-guide" aria-labelledby="usageHeading"><h3 id="usageHeading">使い方</h3><ol><li>練習する英文に英文を入力します。</li><li>音声を選んで練習します。</li><li>録音ボタンを押してマイクを許可し、終了ボタンを押します。</li><li>発音評価で採点ボタンを押します。</li></ol></div></section>
+<section><h2>2. 模範音声</h2><select id="voice" aria-label="英語音声の種類"></select><div class="speed"><label for="speed">速度：<span id="speedValue">0.8</span>倍</label><input id="speed" type="range" min="0.5" max="1.3" step="0.1" value="0.8"></div><button id="speak">▶ 模範音声</button><button id="speakSelection" type="button">▶ 選択範囲を再生</button><button id="cancel">停止</button><p id="ttsStatus" role="status"></p><div class="usage-guide compact-guide" aria-labelledby="usageHeading"><h3 id="usageHeading">使い方</h3><ol><li>練習する英文に英文を入力します。</li><li>音声を選んで練習します。</li><li>録音ボタンを押してマイクを許可し、終了ボタンを押します。</li><li>発音評価で採点ボタンを押します。</li></ol><button type="button" id="releaseMemory">メモリー解放</button><p>採点モードを変えてもエラーが出る場合はメモリーを解放してください。録音と評価結果はリセットされます。</p><p id="memoryResetStatus" role="status"></p></div></section>
 <section><h2>3. 録音・再生</h2><div class="duration"><label for="duration">最大録音時間</label><select id="duration"><option value="20">20秒</option><option value="60" selected>60秒</option><option value="120">120秒</option><option value="180">180秒</option></select><span id="elapsed" aria-live="off">0:00</span></div><fieldset style="margin:6px 0;padding:5px 8px;border:1px solid #d5dbe3;border-radius:5px;font-size:13px"><legend>英文認識エンジン</legend><label><input type="radio" id="asrWeb" name="asrEngine" value="web_speech" checked> Web Speech API（既定）</label> <label><input type="radio" id="asrVosk" name="asrEngine" value="vosk"> Vosk（試験）</label><div><small>端末・ブラウザによってWeb Speech APIで認識できない場合や、信頼度が100%に固定される場合があります。そのときはVoskを選んで試してください。Voskは端末内で認識します。初回は約40MBのモデル取得・展開に時間がかかることがあります。</small></div></fieldset><button id="record">● 録音開始</button><button id="stop" disabled>録音終了</button><audio id="player" controls></audio><p id="status" role="status">録音できます。</p><div id="voskProgressWrap" hidden><small id="voskProgressText" role="status">Vosk：録音終了後に認識します。</small><progress id="voskProgress" max="100" value="0" aria-label="Vosk処理進捗" aria-describedby="voskProgressText"></progress></div></section>
-<section><h2>4. 発音評価</h2><fieldset style="margin:6px 0;padding:5px 8px;border:1px solid #d5dbe3;border-radius:5px;font-size:13px"><legend>発音評価モード</legend><label><input type="radio" id="assessmentStandard" name="assessmentMode" value="standard" checked> 通常モード（既定）</label><label><input type="radio" id="assessmentLegacy" name="assessmentMode" value="legacy"> 旧端末互換モード（試験）</label><small>「Out of memory」または「no available backend found」のエラーが出た場合は、旧端末互換モードを選んで再度採点してください。モデル準備済みの場合は、ページを再読み込みしてから選択してください。</small><small id="browserErrorGuide" class="compact-guide" style="display:block;margin-top:4px">旧端末互換モードでも数字のみの採点エラーが表示される場合は、ChromeやEdgeなど、別のブラウザでお試しください。</small></fieldset><button id="prepare">モデル準備</button><button id="assess" disabled>採点する</button><progress id="modelProgress" max="100" hidden aria-label="モデル準備進捗"></progress><p id="assessmentStatus" role="status">モデル未準備</p><small>初回は約123MBのモデルをダウンロードします。長時間の採点は端末によって失敗する場合があります。</small></section>
+<section><h2>4. 発音評価</h2><fieldset style="margin:6px 0;padding:5px 8px;border:1px solid #d5dbe3;border-radius:5px;font-size:13px"><legend>発音評価モード</legend><label><input type="radio" id="assessmentStandard" name="assessmentMode" value="standard" checked> 通常モード（既定）</label><label><input type="radio" id="assessmentLegacy" name="assessmentMode" value="legacy"> 旧端末互換モード（試験）</label><small>「Out of memory」または「no available backend found」のエラーが出た場合は、旧端末互換モードを選んで再度採点してください。</small><small id="browserErrorGuide" class="compact-guide" style="display:block;margin-top:4px">旧端末互換モードでも数字のみの採点エラーが表示される場合は、ChromeやEdgeなど、別のブラウザでお試しください。</small></fieldset><button id="prepare">モデル準備</button><button id="assess" disabled>採点する</button><progress id="modelProgress" max="100" hidden aria-label="モデル準備進捗"></progress><p id="assessmentStatus" role="status">モデル未準備</p><small>初回は約123MBのモデルをダウンロードします。長時間の採点は端末によって失敗する場合があります。</small></section>
 </div>
 <section aria-labelledby="studentHeading">
 <h2 id="studentHeading">今回の成績（練習の目安）</h2>
@@ -70,6 +70,7 @@ const legacyOrtBase='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
 const modelURL='https://huggingface.co/OpenPronounce/wav2vec2-base-phones-en/resolve/main/onnx/model_int8.onnx';
 let voices=[], utterance, recorder,stream,blob,audioURL,recordedText='',timer,ticker,recordLimit=20,startedAt=0,enginePromise,library;
 let selectedAssessmentMode='standard',preparedAssessmentMode=null,legacyOrtPromise=null;
+let pendingAssessmentMode=null,memoryResetting=false;
 const status=m=>$('assessmentStatus').textContent=m;
 function updateVoices(){const old=$('voice').value;voices=speechSynthesis.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang));$('voice').replaceChildren();$('voice').add(new Option('既定の英語音声',''));for(const v of voices)$('voice').add(new Option(`${v.name} — ${v.lang}${v.localService?'（端末内）':'（オンライン等）'}`,v.voiceURI));$('voice').value=voices.some(v=>v.voiceURI===old)?old:(voices.find(v=>v.localService&&v.lang==='en-US')?.voiceURI||'');}
 $('speed').oninput=()=>$('speedValue').textContent=$('speed').value;
@@ -600,6 +601,7 @@ async function getModel(){let cache;try{cache=await caches.open('pronunciation-m
 function syncAssessmentModeControls(){
  const busy=recordBusy||assessmentBusy||manualPrepareBusy||!!(asrSession&&!asrSession.ended);
  $('assessmentStandard').disabled=$('assessmentLegacy').disabled=busy;
+ $('releaseMemory').disabled=busy||memoryResetting||$('english').disabled;
  $('assessmentStandard').checked=selectedAssessmentMode==='standard';
  $('assessmentLegacy').checked=selectedAssessmentMode==='legacy';
 }
@@ -608,17 +610,25 @@ function chooseAssessmentMode(mode){
  if(mode!==selectedAssessmentMode){
   // A successful session may retain a large WASM heap. Do not create a second session/runtime in this page.
   if(preparedAssessmentMode!==null){
-   status('モデル準備済みです。メモリを確保するため、ページを再読み込みしてから評価モードを選択してください（再録音が必要です）。');
+   pendingAssessmentMode=mode;
+   status('モデル準備済みです。「メモリー解放」でページを再読み込みすると、選んだ評価モードで再開できます（再録音が必要です）。');
    syncAssessmentModeControls();return;
   }
-  selectedAssessmentMode=mode;
+  selectedAssessmentMode=mode;pendingAssessmentMode=null;
   $('modelProgress').hidden=true;
   status(mode==='legacy'?'旧端末互換モード（試験）を選択しました。再度採点できます。':'通常モードを選択しました。');
- }
+ }else pendingAssessmentMode=null;
  syncAssessmentModeControls();
 }
 $('assessmentStandard').onchange=()=>chooseAssessmentMode('standard');
 $('assessmentLegacy').onchange=()=>chooseAssessmentMode('legacy');
+for(const [id,mode] of [['assessmentStandard','standard'],['assessmentLegacy','legacy']]){
+ $(id).addEventListener('click',()=>{
+  if(pendingAssessmentMode!==null&&mode===selectedAssessmentMode&&!memoryResetBusy()){
+   pendingAssessmentMode=null;status('現在の評価モードを維持します。');
+  }
+ });
+}
 // Version 1.18.0 uses a classic browser bundle, rather than the 1.22.0 .mjs file.
 function loadLegacyOrt(){
  if(!legacyOrtPromise){
@@ -653,9 +663,9 @@ function assessmentErrorMessage(prefix,e){
  const message=String(e?.message??e);
  if(!/out of memory|no available backend found/i.test(message))return prefix+message;
  if(preparedAssessmentMode!==null||selectedAssessmentMode==='legacy'){
-  return prefix+message+'。ほかのタブを閉じ、ページを再読み込みして旧端末互換モードを先に選択し、短い英文を再録音してください。改善しない場合は別の端末でお試しください。';
+  return prefix+message+'。ほかのタブを閉じ、旧端末互換モードを選んでから「メモリー解放」でページを再読み込みし、短い英文を再録音してください。改善しない場合は別の端末でお試しください。';
  }
- return prefix+message+'。旧端末互換モード（試験）を選んで再度採点してください。改善しない場合はページを再読み込みしてから互換モードを選択してください。';
+ return prefix+message+'。旧端末互換モード（試験）を選んで再度採点してください。改善しない場合は「メモリー解放」をお試しください。';
 }
 async function prepareEngine(){
  if(!enginePromise){
@@ -867,6 +877,94 @@ if(wholeWordCandidate(w,i)){const row=add(detail,'div','','lexical');const out=a
 words.forEach((w,i)=>{const b=button(nav,(w.word||'単語')+(credible&&variants[i].length?' ◇':'')+(listFor(w).some((_,j)=>visualState(w,i,j).kind==='hold')?' *':''),()=>show(i));const st=wordState(w,i);colorize(b,st.value,st.hold);buttons.push(b);});if(words.length){let i=words.findIndex((w,j)=>listFor(w).some((_,k)=>visualState(w,j,k).kind==='review'));if(i<0)i=words.findIndex((w,j)=>listFor(w).some((_,k)=>visualState(w,j,k).kind==='confirm'));if(i<0)i=0;show(i);}add(area,'p','音素評価データ数：'+count);if(!count)add(area,'p','個別音素の確信度が返されませんでした。','hint');area.appendChild(research);add(research,'p','原評価は音韻変異に対して補正していません。軽微な不整合の暫定基準はGOP誤発音推定値20%以下、期待音素とGOP候補が一致、語の自由認識が空でない場合です。正答認定ではありません。');add(research,'p','軽微な不整合：'+words.flatMap((w,i)=>listFor(w).map((p,j)=>phoneState(w,i,j).kind==='soft'?w.word+' /'+p.expected+'/ '+Math.round(p.confidence*100)+'%':null)).filter(Boolean).join(' / '));add(research,'p','自由認識音素列：'+sequence(d.heard_phones));if(fullOps){const counts={match:0,sub:0,del:0,ins:0};for(const o of fullOps)counts[o.kind]++;add(research,'p',`全文音素の編集距離による比較（変異未補正）：一致 ${counts.match}／置換 ${counts.sub}／脱落 ${counts.del}／挿入 ${counts.ins}。実際の誤発音数ではありません。`);}if(Number.isFinite(d.phoneme_error_rate))add(research,'p','原PER：'+(d.phoneme_error_rate*100).toFixed(2)+'%');const duration=result.audio_quality?.duration;if(Number.isFinite(duration)&&duration>0)add(research,'p','録音時間：'+duration.toFixed(2)+'秒／入力語数ベースの速度：'+Math.round(words.length/duration*60)+'語/分（読み飛ばし未補正）');const gaps=[];const tokens=[...text.matchAll(/[\p{L}\p{N}_']+/gu)];for(let i=0;i<words.length-1;i++){const a=words[i],b=words[i+1],j=a.position;if(tokens[j]&&tokens[j+1]&&/[.!?]/.test(text.slice(tokens[j].index+tokens[j][0].length,tokens[j+1].index))&&Number.isFinite(a.end)&&Number.isFinite(b.start))gaps.push(a.word+' → '+b.word+'：'+Math.max(0,b.start-a.end).toFixed(2)+'秒');}if(gaps.length)add(research,'p','文境界の推定間隔：'+gaps.join(' / '));const inner=[];for(let i=0;i<words.length-1;i++){const a=words[i],b=words[i+1],j=a.position;if(!tokens[j]||!tokens[j+1]||/[.!?]/.test(text.slice(tokens[j].index+tokens[j][0].length,tokens[j+1].index)))continue;const gap=b.start-a.end;if(Number.isFinite(gap)&&gap>=.3)inner.push(a.word+' → '+b.word+'：'+gap.toFixed(2)+'秒');}if(inner.length)add(research,'p','文中の推定間隔（0.30秒以上）：'+inner.join(' / '));add(research,'small','間隔は強制アライメントに基づく推定で、無音の実測ではありません。');function download(data,name){const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}const rawJSON=JSON.stringify(result,null,2);const rawCopy=button(research,'評価JSONをコピー',()=>{if(recordedText!==text||$('english').value.trim()!==text||assessmentBusy||recordBusy){rawManual.hidden=true;rawManual.value='';rawCopyStatus.textContent='現在の英文を録音・採点してからコピーしてください。';return;}copyEvaluation(rawJSON,rawCopyStatus,rawManual,'評価JSONをコピーしました。');});button(research,'評価JSONを保存',()=>download(new Blob([rawJSON],{type:'application/json'}),'pronunciation-result.json'));const rb=button(research,'録音を保存',()=>{if(blob)download(blob,'pronunciation-recording.'+(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'));});rb.disabled=!blob;const rawCopyStatus=add(research,'p','');rawCopyStatus.setAttribute('role','status');const rawManual=add(research,'textarea');rawManual.hidden=true;rawManual.readOnly=true;rawManual.setAttribute('aria-label','評価JSONコピー用テキスト');const details=add(research,'details','');add(details,'summary','原評価JSON');add(details,'pre',rawJSON);}
 
 $('assess').onclick=async()=>{if(!blob||assessmentBusy||recordBusy||asrSession?.mode==='vosk'&&!asrSession.ended)return;if($('english').value.trim()!==recordedText){status('英文が録音時と異なります。再録音してください。');return;}assessmentBusy=true;syncRetry();$('assess').disabled=true;$('record').disabled=true;$('english').disabled=true;$('duration').disabled=true;$('result').replaceChildren();studentFluency=studentPhone=studentSpeed=null;studentAssessmentNote='音素評価中…';updateStudent();try{const buffer=await blob.arrayBuffer();const engine=await prepareEngine();status('録音音声を分析しています…（長い録音は処理負荷が高くなります）');const samples=await library.decodeToMono16k(buffer);if(samples.length<8000)throw Error('録音が短すぎます。');if(samples.length>(recordLimit+1)*16000)throw Error('選択した録音時間を超えています。再録音してください。');const result=await engine.assess(samples,recordedText,{lang:'en',prosody:true});analyzedSamples=samples;lexiconEngine=engine;renderResult(result,recordedText);status('発音評価が完了しました。');}catch(e){status(assessmentErrorMessage('採点エラー: ',e));studentAssessmentNote='音素評価を完了できませんでした。';updateStudent();}finally{assessmentBusy=false;$('assess').disabled=!blob;$('record').disabled=false;$('english').disabled=false;$('duration').disabled=false;syncRetry();}};
+
+// Memory reset: leave the entire WASM context rather than creating a second runtime.
+// Only the text and lightweight settings are kept in tab-local storage, once.
+function memoryResetKey(){return 'english-pronunciation-lab:memory-reset:v1:'+location.pathname;}
+function memoryResetBusy(){return memoryResetting||recordBusy||assessmentBusy||manualPrepareBusy||!!(asrSession&&!asrSession.ended)||$('english').disabled;}
+function resetNotice(message){$('memoryResetStatus').textContent=message;}
+function cleanupForMemoryReset(){
+ // Run only when the page is actually being left. No speculative upstream private API calls.
+ try{window.speechSynthesis?.cancel();}catch{}
+ try{asrCancel();}catch{}
+ try{clearClip();}catch{}
+ try{$('player').pause();$('player').removeAttribute('src');$('player').load();}catch{}
+ try{if(audioURL)URL.revokeObjectURL(audioURL);}catch{}
+ try{stream?.getTracks().forEach(t=>t.stop());}catch{}
+ clearTimeout(timer);clearInterval(ticker);clearTimeout(retryTimer);
+ try{voskModel?.terminate();}catch{}
+ voskModel=null;voskScriptPromise=null;recorder=null;stream=null;blob=null;utterance=null;audioURL=null;
+ analyzedSamples=null;clipURL=null;reverseIndex=null;lexiconEngine=null;enginePromise=library=legacyOrtPromise=undefined;
+ // Remove closures holding the previous result. The page reload discards the runtime itself.
+ $('result').replaceChildren();
+}
+function requestMemoryReset(){
+ if(memoryResetBusy())return;
+ const assessment=pendingAssessmentMode??selectedAssessmentMode;
+ const modeName=assessment==='legacy'?'旧端末互換モード':'通常モード';
+ if(!window.confirm('メモリー解放のためページを初期化します。英文・認識エンジン・評価モードは保持されます。録音と評価結果は消去され、再録音が必要です。再開時の評価モード：'+modeName+'。よろしいですか？'))return;
+ const data={version:1,text:$('english').value,assessment,asr:selectedASREngine,duration:$('duration').value,speed:$('speed').value};
+ let storage,key;
+ try{
+  storage=window.sessionStorage;key=memoryResetKey();
+  const encoded=JSON.stringify(data);
+  storage.setItem(key,encoded);
+  if(storage.getItem(key)!==encoded)throw Error('一時保存を確認できません。');
+ }catch{
+  try{if(storage&&key)storage.removeItem(key);}catch{}
+  resetNotice('英文と設定を一時保存できないため、メモリー解放を中止しました。録音・評価結果は保持されています。ブラウザの保存設定をご確認ください。');return;
+ }
+ // Navigation is synchronous to request, but cleanup is deferred to pagehide:
+ // if reload throws, the existing recording, results and engine remain intact.
+ memoryResetting=true;
+ const locked=Array.from(document.querySelectorAll('main button,main input,main select,main textarea')).map(el=>[el,el.disabled]);
+ if(!locked.some(([el])=>el===$('releaseMemory')))locked.push([$('releaseMemory'),$('releaseMemory').disabled]);
+ for(const [el] of locked)el.disabled=true;
+ resetNotice('ページを初期化しています…（再読み込みされない場合は、ブラウザの再読み込みをお試しください。）');
+ const rollback=message=>{
+  try{storage.removeItem(key);}catch{}
+  memoryResetting=false;for(const [el,disabled] of locked)el.disabled=disabled;
+  resetNotice(message);syncRetry();
+ };
+ const onLeave=event=>{
+  // Back/forward cache retains the live page; do not leave it in a half-disposed state.
+  if(event?.persisted){rollback('ページの初期化を中止しました。録音・評価結果は保持されています。');return;}
+  cleanupForMemoryReset();
+ };
+ try{
+  window.addEventListener('pagehide',onLeave,{once:true});
+  location.reload();
+ }catch{
+  try{window.removeEventListener('pagehide',onLeave);}catch{}
+  rollback('ページを再読み込みできませんでした。録音・評価結果は保持されています。');
+ }
+}
+function restoreMemoryReset(){
+ let data;
+ try{
+  const storage=window.sessionStorage,key=memoryResetKey(),value=storage.getItem(key);
+  if(value===null)return;
+  storage.removeItem(key); // one-shot; normal refresh does not restore old text
+  data=JSON.parse(value);
+ }catch{return;}
+ if(data?.version!==1||typeof data.text!=='string'||!['standard','legacy'].includes(data.assessment)||!['web_speech','vosk'].includes(data.asr))return;
+ $('english').value=data.text;
+ if(['20','60','120','180'].includes(data.duration))$('duration').value=data.duration;
+ if(typeof data.speed==='string'&&data.speed.trim()&&Number.isFinite(Number(data.speed))&&Number(data.speed)>=0.5&&Number(data.speed)<=1.3){
+  $('speed').value=data.speed;$('speedValue').textContent=$('speed').value;
+ }
+ selectedAssessmentMode=data.assessment;pendingAssessmentMode=null;
+ chooseASREngine(data.asr);
+ $('asrWeb').checked=data.asr==='web_speech';$('asrVosk').checked=data.asr==='vosk';
+ syncRetry();resetStudent();
+ $('status').textContent=data.text.trim()?'英文と設定を復元しました。録音してください。':'英文を入力してください。';
+ status('モデル未準備。再録音して採点してください。');
+ resetNotice('ページを初期化しました。英文と設定を復元しました。');
+}
+$('releaseMemory').onclick=requestMemoryReset;
+restoreMemoryReset();
+// End memory reset.
+
 </script>
 </body>
 </html>
